@@ -1,5 +1,5 @@
 import scrapy
-
+from dealayoscraper.items import DealayoItem
 
 class DealayoSpider(scrapy.Spider):
     name = "dealayo"
@@ -30,10 +30,16 @@ class DealayoSpider(scrapy.Spider):
 
     def parse_wear(self, response, name, price):
         desc = "div.product.attribute.description"
-        yield {
-            "name": name,
-            "price": price,
-            "url": response.url,
-            "description": (response.css(f"{desc} p::text").get() or "").strip(),
-            "features": [li.strip() for li in response.css(f"{desc} li::text").getall()],
-        }
+
+        # Create an instance of the item
+        item = DealayoItem()
+
+        # Assign values to the fields
+        item["name"] = name
+        item["price"] = price
+        item["url"] = response.url
+        item["description"] = (response.css(f"{desc} p::text").get() or "").strip()
+        item["features"] = [li.strip() for li in response.css(f"{desc} li::text").getall()]
+
+        # Yield the item just like you did with the dict
+        yield item
